@@ -39,8 +39,9 @@ sets:
   - title: Танці
     setting: Музика з телефона, кульки, паровозик. Нота стрибає з усіма.
     steps:
+      # Була цікавинкою, поки на неї ніхто не спирався. «У саду» обертання
+      # Землі стоїть саме на ній, тож вирізати її більше не можна.
       - concept: spin-world-slides
-        kind: delight
         question: Чому кімната тікає по колу, коли я кручусь?
       - concept: energy-comes-from-somewhere
         kind: seeded
@@ -52,7 +53,10 @@ sets:
         kind: seeded
         defers: [evaporation-is-invisible, skin-is-the-biggest-organ]
         question: Навіщо ми пітніємо?
+      # Вирізне: у книзі на язик Ноти не спирається нічого, і це цікавинка
+      # цього набору в точному сенсі слова.
       - concept: panting-cools
+        kind: delight
         question: Кому Нота показує язик?
 
 ---

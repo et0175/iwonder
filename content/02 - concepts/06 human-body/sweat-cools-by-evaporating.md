@@ -17,6 +17,12 @@ opens:
     domain: Animals
   - question: Чому мені холодно, коли я мокрий?
     domain: Matter
+  # Питання доньки Олі (грудень 2026). Історії ще немає: відповідь — піт плюс
+  # розширення судин у шкірі, тож їй бракує `blood-is-the-delivery-service`
+  # (і `heart-is-a-pump`). І працює лише там, де піт встигає випаровуватись.
+  - question: Чому після гарячого чаю може стати прохолодно?
+    domain: Body
+    leads_to: '[[blood-is-the-delivery-service]]'
 ---
 
 ## What they can see

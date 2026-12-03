@@ -10,6 +10,10 @@ prerequisites:
   - '[[living-nature/alive-or-not]]'
   - '[[physics/everything-is-made-of-bits]]'
 opens:
+  # Питання з пляжу: Макс зламав ніготь (список Олі, грудень 2026).
+  - question: Чому ніготь відростає, а зуб ні?
+    domain: Body
+    leads_to: '[[teeth-do-not-repair]]'
   - question: Чому ж я тоді той самий?
     domain: Mind
   - question: Скільки в мені клітин?
