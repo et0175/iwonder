@@ -309,6 +309,8 @@ chains.filter((ch) => ch.prose.length).forEach((ch) => {
   db.debts.sort((a, b) => (a.repaidBy ? 1 : 0) - (b.repaidBy ? 1 : 0) || a.owed.short.localeCompare(b.owed.short));
 }
 write("notebook/", P.notebookPage(db));
+write("books/", P.booksPage(db));
+books.forEach((bk) => write(url.book(bk.id), P.bookPage(db, bk)));
 write("chains/", P.chainsPage(db));
 chains.forEach((ch) => write(`chains/${ch.id}/`, P.chainPage(db, ch)));
 

@@ -613,6 +613,7 @@ export function storyPage(db, s, lang, i) {
       : s.askedAs ? `<i>${esc(s.askedAs)}</i> <span class="tag">from the chapter</span>`
       : cs[0]?.ask ? `<i>${esc(cs[0].ask)}</i> <span class="tag">from the concept</span>` : none("not set"))}
     ${row("Concept", cs.map(conceptChip).join(" ") || none("not linked"))}
+    ${cs.length ? row("In the graph", `<div class="chips">${cs.map((c) => `<a class="chip" href="${url.atlas(c.topic, c.id)}" title="Open ${esc(c.topicTitle)} atlas at this concept">${esc(c.short)} ↗</a>`).join("")}</div>`) : ""}
     ${row("Characters", `<div class="chips">${who.map(characterChip).join("") || none("none listed")}</div>`)}
     ${row("Memory hook", hook ? esc(hook) : cs[0]?.hook ? `${esc(cs[0].hook)} <span class="tag">from the concept</span>` : none("not written yet"))}
     ${row("Bridge", bridge ? (bridgeTo ? `<a href="${url.concept(bridgeTo.topic, bridgeTo.id)}">${esc(bridge)}</a>` : esc(bridge)) : none("not written yet"))}
@@ -649,7 +650,7 @@ export function chapterPage(db, ch, lang) {
     return `<section class="block story-part" id="${s.id}">
       <p class="eyebrow">${stepNo(s.inChapter)}${v.lang !== lang ? ` · <span class="tag">${esc(LANGS[v.lang] ?? v.lang)}</span>` : ""} · <a href="${url.story(s.id, v.lang)}">this story on its own →</a></p>
       <h2>${esc(v.title)}</h2>
-      <div class="chips">${cs.map(conceptChip).join("")}</div>
+      <div class="chips">${cs.map(conceptChip).join("")}${cs.map((c) => `<a class="chip" href="${url.atlas(c.topic, c.id)}" title="Open the graph here">${esc(c.short)} ↗</a>`).join("")}</div>
       <article class="story" lang="${v.lang}">${md(v.body)}</article>
     </section>`;
   }).join("");
@@ -672,7 +673,7 @@ export function chapterPage(db, ch, lang) {
 ${sections}
 <nav class="pager">
   <a href="${url.chain(ch.id)}"><span class="tag">← The chapter's concepts</span>${esc(ch.title)}</a>
-  <a class="next" href="${url.chains()}"><span class="tag">The books →</span>${esc(ch.book?.title ?? db.book?.title ?? "All chapters")}</a>
+  <a class="next" href="${ch.book ? url.book(ch.book.id) : url.chains()}"><span class="tag">The book →</span>${esc(ch.book?.title ?? "All chapters")}</a>
 </nav>
 </div>`,
   });
@@ -685,7 +686,8 @@ ${sections}
 /** Step number as it is printed everywhere: two digits, tabular. */
 const stepNo = (n) => String(n).padStart(2, "0");
 
-export function chainsPage(db) {
+/** Shared by the shelf, a book's own page and the flat list of all chapters. */
+function chainDeck(db) {
   // Domains a chain touches (a concept's `dom`, not its topic folder): the filter
   // keeps a chain if any of its steps has the chosen domain.
   const domsOf = (ch) => [...new Set(ch.steps.map((st) => st.c?.dom).filter(Boolean))].sort();
@@ -696,7 +698,7 @@ export function chainsPage(db) {
     return `<a class="card chain" href="${url.chain(ch.id)}" data-ages="${esc(ch.ages.join("|"))}" data-doms="${esc(domsOf(ch).join("|"))}">
       <span class="head"><span class="tag">${ch.chapterNo ? `Chapter ${ch.chapterNo}` : "Not in a book"}${ch.ages.length ? ` · ages ${esc(ch.ages.join(", "))}` : ""}</span>${problems ? `<span class="stamp red flat">${problems} out of order</span>` : statusBadge(ch.status, true)}</span>
       <h3>${esc(ch.title)}</h3>
-      <div class="bar" title="${ch.written} written, ${ch.drafted} drafted of ${ch.steps.length}"><i class="w" style="width:${(100 * ch.written) / total}%"></i><i class="d" style="width:${(100 * ch.drafted) / total}%"></i></div>
+      <div class="bar" title="${ch.prose?.length ?? 0} written of ${ch.steps.length}"><i class="w" style="width:${(100 * (ch.prose?.length ?? 0)) / total}%"></i></div>
       <span class="tag barlab">${ch.prose?.length ?? 0} of ${ch.steps.length} written</span>
       <div class="figs">
         <div class="fig"><b>${ch.steps.length}</b><span>stories</span></div>
@@ -708,55 +710,12 @@ export function chainsPage(db) {
       <div class="foot"><span class="badge out">${esc(ch.topicsCrossed.join(" → "))}</span>${domsOf(ch).map((d) => `<span class="badge">${esc(d)}</span>`).join("")}</div>
     </a>`;
   };
-
-  const byId = new Map(db.chains.map((ch) => [ch.id, ch]));
-  const books = (db.books ?? []).map((bk) => ({ bk, chs: bk.chapters.map((id) => byId.get(id)).filter(Boolean) }));
-  const inBooks = new Set(books.flatMap(({ chs }) => chs.map((c) => c.id)));
-  const outside = db.chains.filter((ch) => !inBooks.has(ch.id));
-  const toldAll = books.reduce((n, { chs }) => n + chs.reduce((m, c) => m + c.steps.length, 0), 0);
-  const writtenAll = books.reduce((n, { chs }) => n + chs.reduce((m, c) => m + (c.prose?.length ?? 0), 0), 0);
-
-  const shelf = books.map(({ bk, chs }) => {
-    const told = chs.reduce((n, c) => n + c.steps.length, 0);
-    const written = chs.reduce((n, c) => n + (c.prose?.length ?? 0), 0);
-    const [lo, hi] = bk.target?.length === 2 ? bk.target : [null, null];
-    const order = chs.map((ch, i) =>
-      `<li><b>${stepNo(i + 1)}</b><span class="t"><a href="${url.chain(ch.id)}">${esc(ch.title)}</a><i>${esc(ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length} stories${ch.prose?.length ? ` · ${ch.prose.length} written` : ""}</span></li>`).join("");
-    return `<section class="block">
-      <h2>${esc(bk.title)}</h2>
-      <p class="sub">${chs.length} chapter${chs.length === 1 ? "" : "s"} · ${told} stor${told === 1 ? "y" : "ies"}${lo ? ` of ${lo}–${hi}` : ""} · ${written} written${lo && told < lo ? ` · ${lo - told} short of ${lo}` : ""}</p>
-      <ol class="setlist">${order || '<li><span class="t">no chapters yet</span></li>'}</ol>
-      <div class="grid chains stagger" style="margin-top:22px">${chs.map(card).join("")}</div>
-    </section>`;
-  }).join("");
-
-  return page({
-    title: "The books — I Wonder",
-    active: "chains",
-    atlasHref: db.atlasHref,
-    body: `
-<header class="mast">
-  <p class="eyebrow">${books.length} book${books.length === 1 ? "" : "s"} · ${toldAll} stories planned · ${writtenAll} written</p>
-  <h1>The books</h1>
-  <p class="lede">A book is <b>an ordered list of chapters</b>; a chapter is one walk through the concept graph, held together by a setting rather than by subject; and one step of a chapter is <b>one story</b> — one question, one article. A chapter may lean on everything the chapters before it taught, in this book and in every book before it, and on nothing that comes after. The order lives in <code>content/03 - chains/_book.yml</code> and nowhere else, so reshuffling the shelf is reordering one list. Run <code>npm run chain</code> for the same answer in the terminal, and <code>npm run plan</code> for what is still untold.</p>
-  <div class="stats">
-    <div class="stat"><b>${toldAll}</b><span>stories planned</span><small>across ${books.length} book${books.length === 1 ? "" : "s"}</small></div>
-    <div class="stat"><b>${writtenAll}</b><span>written</span><small>${toldAll - writtenAll} still only mapped</small></div>
-    <div class="stat"><b>${db.concepts.length - toldAll}</b><span>concepts outside</span><small>of ${db.concepts.length} in the graph</small></div>
-  </div>
-</header>
-<div class="toolbar" role="search">
+  const bar = `<div class="toolbar" role="search">
   <label><span class="tag">Age</span><select id="f-age"><option value="">All</option>${AGE_BANDS.map((a) => `<option>${a}</option>`).join("")}</select></label>
   <label><span class="tag">Domain</span><select id="f-dom"><option value="">All</option>${allDoms.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
   <span class="count" id="count"></span>
-</div>
-${shelf || '<section class="block"><div class="empty">No books yet. List chapters in <code>_book.yml</code>.</div></section>'}
-${outside.length ? `<section class="block">
-  <h2>In no book</h2>
-  <p class="sub">Chains that are not chapters: plans, pools, selections kept for reference. They are checked like any other chain, but nothing in a book may lean on them.</p>
-  <div class="grid chains stagger">${outside.map(card).join("")}</div>
-</section>` : ""}`,
-    script: `
+</div>`;
+  const script = `
 const $ = id => document.getElementById(id);
 const cards = [...document.querySelectorAll('.card.chain')];
 const h = new URLSearchParams(location.hash.slice(1));
@@ -769,7 +728,6 @@ function render() {
     const ok = (!age || c.dataset.ages.split('|').includes(age)) && (!dom || c.dataset.doms.split('|').includes(dom));
     c.hidden = !ok; if (ok) shown++;
   });
-  // a book whose chapters are all hidden goes too
   document.querySelectorAll('section.block').forEach(sec => {
     const own = sec.querySelectorAll('.card.chain');
     if (own.length) sec.hidden = ![...own].some(c => !c.hidden);
@@ -777,7 +735,124 @@ function render() {
   $('count').textContent = shown + ' of ' + cards.length + ' chapters';
 }
 ['f-age', 'f-dom'].forEach(id => $(id).addEventListener('input', render));
-render();`,
+render();`;
+  return { card, domsOf, bar, script };
+}
+
+/** The shelf: one tile per book. */
+export function booksPage(db) {
+  const byId = new Map(db.chains.map((ch) => [ch.id, ch]));
+  const books = (db.books ?? []).map((bk) => ({ bk, chs: bk.chapters.map((id) => byId.get(id)).filter(Boolean) }));
+  const loose = db.chains.filter((ch) => !ch.chapterNo);
+
+  const tile = ({ bk, chs }) => {
+    const told = chs.reduce((n, c) => n + c.steps.length, 0) || 1;
+    const written = chs.reduce((n, c) => n + (c.prose?.length ?? 0), 0);
+    const [lo, hi] = bk.target?.length === 2 ? bk.target : [null, null];
+    const topics = [...new Set(chs.flatMap((c) => c.topicsCrossed))];
+    const open = chs.reduce((n, c) => n + c.open.length, 0);
+    return `<a class="card book" href="${url.book(bk.id)}">
+      <span class="head"><span class="tag">Book ${bk.n}${lo ? ` · aims at ${lo}–${hi}` : ""}</span>${written ? statusBadge(written === told ? "written" : "drafted", true) : '<span class="stamp flat">mapped</span>'}</span>
+      <h3>${esc(bk.title)}</h3>
+      <div class="bar" title="${written} written of ${told}"><i class="w" style="width:${(100 * written) / told}%"></i></div>
+      <span class="tag barlab">${written} of ${told} stories written</span>
+      <div class="figs">
+        <div class="fig"><b>${chs.length}</b><span>chapters</span></div>
+        <div class="fig"><b>${told}</b><span>stories</span></div>
+        <div class="fig"><b>${topics.length}</b><span>topics</span></div>
+        <div class="fig"><b>${open}</b><span>doors left open</span></div>
+      </div>
+      <ol class="setlist">${chs.map((ch, i) => `<li><b>${stepNo(i + 1)}</b><span class="t">${esc(ch.title)}<i>${esc(ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length}</span></li>`).join("")}</ol>
+      <div class="foot"><span class="badge out">${esc(topics.join(" → "))}</span></div>
+    </a>`;
+  };
+
+  const planned = books.reduce((n, { chs }) => n + chs.reduce((m, c) => m + c.steps.length, 0), 0);
+  const written = books.reduce((n, { chs }) => n + chs.reduce((m, c) => m + (c.prose?.length ?? 0), 0), 0);
+
+  return page({
+    title: "The books — I Wonder",
+    description: "Every book on the shelf, in order.",
+    active: "chains",
+    atlasHref: db.atlasHref,
+    body: `
+<header class="mast">
+  <p class="eyebrow">The shelf · ${books.length} book${books.length === 1 ? "" : "s"} · ${planned} stories planned</p>
+  <h1>The books</h1>
+  <p class="lede">A book is <b>an ordered list of chapters</b>; a chapter is one walk through the concept graph, held together by a setting rather than by subject; and one step of a chapter is <b>one story</b> — one question, one article. Each book may lean on everything the books before it taught, and on nothing that comes after. The order lives in <code>content/03 - chains/_book.yml</code> and nowhere else.</p>
+  <div class="stats">
+    <div class="stat"><b>${planned}</b><span>stories planned</span><small>across ${books.length} book${books.length === 1 ? "" : "s"}</small></div>
+    <div class="stat"><b>${written}</b><span>written</span><small>${planned - written} still only mapped</small></div>
+    <div class="stat"><b>${db.concepts.length - planned}</b><span>concepts outside</span><small>of ${db.concepts.length} in the graph · <code>npm run plan</code></small></div>
+  </div>
+</header>
+<section class="block"><div class="grid chains stagger">${books.map(tile).join("") || '<div class="empty">No books yet. List chapters in <code>_book.yml</code>.</div>'}</div></section>
+${loose.length ? `<section class="block">
+  <h2>In no book</h2>
+  <p class="sub">Chains that are not chapters: plans, pools, selections kept for reference. <a href="${url.chains()}">All chapters →</a></p>
+  <ul class="qlist">${loose.map((ch) => `<li><span><a href="${url.chain(ch.id)}">${esc(ch.title)}</a></span><span class="end"><span class="badge">${ch.steps.length} steps</span></span></li>`).join("")}</ul>
+</section>` : ""}`,
+  });
+}
+
+/** One book: its chapters in order. */
+export function bookPage(db, bk) {
+  const { card, bar, script } = chainDeck(db);
+  const byId = new Map(db.chains.map((ch) => [ch.id, ch]));
+  const chs = bk.chapters.map((id) => byId.get(id)).filter(Boolean);
+  const told = chs.reduce((n, c) => n + c.steps.length, 0);
+  const written = chs.reduce((n, c) => n + (c.prose?.length ?? 0), 0);
+  const [lo, hi] = bk.target?.length === 2 ? bk.target : [null, null];
+  const order = chs.map((ch, i) =>
+    `<li><b>${stepNo(i + 1)}</b><span class="t"><a href="${url.chain(ch.id)}">${esc(ch.title)}</a><i>${esc(ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length} stories${ch.prose?.length ? ` · ${ch.prose.length} written` : ""}</span></li>`).join("");
+
+  return page({
+    title: `${bk.title} — I Wonder`,
+    active: "chains",
+    atlasHref: db.atlasHref,
+    body: `
+<header class="mast">
+  <p class="eyebrow"><a href="${url.books()}">The books</a> <span>· book ${bk.n} · ${chs.length} chapters · ${told} stories${lo ? ` of ${lo}–${hi}` : ""}</span></p>
+  <h1>${esc(bk.title)}</h1>
+  <p class="lede">The chapters in the order they are read. A chapter may lean on everything before it — in this book and in the books before it — and on nothing that comes after. Run <code>npm run chain</code> for the same answer in the terminal.</p>
+  <div class="stats">
+    <div class="stat"><b>${told}</b><span>stories</span><small>${chs.length} chapters</small></div>
+    <div class="stat"><b>${written}</b><span>written</span><small>${told - written} still only mapped</small></div>
+    ${lo ? (told < lo
+      ? `<div class="stat warn"><b>${lo - told}</b><span>short of ${lo}</span><small>the book aims at ${lo}–${hi}</small></div>`
+      : `<div class="stat fine"><b>${told}</b><span>of ${lo}–${hi}</span><small>${told > hi ? "over the mark — worth splitting" : "within the mark"}</small></div>`) : ""}
+  </div>
+</header>
+<section class="block"><h2>Reading order</h2><ol class="setlist">${order}</ol></section>
+${bar}
+<section class="block"><div class="grid chains stagger">${chs.map(card).join("")}</div></section>`,
+    script,
+  });
+}
+
+/** Every chapter there is, book or no book. */
+export function chainsPage(db) {
+  const { card, bar, script } = chainDeck(db);
+  const inBooks = db.chains.filter((ch) => ch.chapterNo);
+  const loose = db.chains.filter((ch) => !ch.chapterNo);
+  return page({
+    title: "All chapters — I Wonder",
+    active: "chains",
+    atlasHref: db.atlasHref,
+    body: `
+<header class="mast">
+  <p class="eyebrow"><a href="${url.books()}">The books</a> <span>· ${db.chains.length} chains in all</span></p>
+  <h1>All chapters</h1>
+  <p class="lede">Every chain in the project, whether it belongs to a book or not. The books themselves are <a href="${url.books()}">one page back</a>.</p>
+</header>
+${bar}
+<section class="block"><h2>In the books</h2><div class="grid chains stagger">${inBooks.map(card).join("")}</div></section>
+${loose.length ? `<section class="block">
+  <h2>In no book</h2>
+  <p class="sub">Plans, pools and selections kept for reference. Nothing in a book may lean on them.</p>
+  <div class="grid chains stagger">${loose.map(card).join("")}</div>
+</section>` : ""}`,
+    script,
   });
 }
 
@@ -821,7 +896,7 @@ export function chainPage(db, ch) {
         ${c && st.kind !== "seeded" ? rests + assumed : ""}
         ${why}
       </div>
-      <span class="end">${c ? `<span class="label"><b>${esc(c.catalogue)}</b>${esc(c.topicTitle)}</span>${statusBadge(c.status, true)}` : '<span class="stamp red flat">no such concept</span>'}</span>
+      <span class="end">${c ? `<span class="label"><b>${esc(c.catalogue)}</b>${esc(c.topicTitle)}</span>${statusBadge(c.status, true)}<a class="go quiet" href="${url.atlas(c.topic, c.id)}">In the graph <span aria-hidden="true">↗</span></a>` : '<span class="stamp red flat">no such concept</span>'}</span>
     </div>`;
   };
 
@@ -859,7 +934,7 @@ export function chainPage(db, ch) {
     atlasHref: db.atlasHref,
     body: `
 <header class="mast">
-  <p class="eyebrow"><a href="${url.chains()}">${ch.chapterNo ? `Chapter ${ch.chapterNo}` : "Outside the book"}</a> <span>· ${ch.sets.length} sets · ${ch.steps.length} stories · ${esc(ch.topicsCrossed.join(" → "))}</span> ${statusBadge(ch.status)}</p>
+  <p class="eyebrow"><a href="${ch.book ? url.book(ch.book.id) : url.chains()}">${ch.book ? `${esc(ch.book.title)} · chapter ${ch.chapterNo}` : "In no book"}</a> <span>· ${ch.sets.length} sets · ${ch.steps.length} stories · ${esc(ch.topicsCrossed.join(" → "))}</span> ${statusBadge(ch.status)}</p>
   <h1>${esc(ch.title)}</h1>
   <p class="lede">The order this chapter meets its concepts in. Each step is one story: the question as the child asks it <b>in that setting</b>, and the concept it teaches. <b>Rests on</b> names the earlier steps it leans on — nothing may lean forward.</p>
   ${ch.prose?.length ? `<p class="sub"><a href="${url.chapter(ch.id, ch.langs.includes("uk") ? "uk" : ch.langs[0])}">Read the chapter end to end →</a> ${ch.prose.length} of ${ch.steps.length} concepts have prose.</p>` : ""}

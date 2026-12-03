@@ -36,6 +36,8 @@ export const url = {
   // a whole chapter, read end to end
   chapter: (id, lang = "en") => (lang === "en" ? `/chapters/${id}/` : `/chapters/${id}/${lang}/`),
   chains: () => "/chains/",
+  books: () => "/books/",
+  book: (id) => `/books/${id}/`,
   notebook: () => "/notebook/",
   chain: (id) => `/chains/${id}/`,
 };
@@ -49,7 +51,7 @@ const NAV = [
   ["atlas", "Graph", null], // filled in per build: first topic's atlas
   ["questions", "Questions", url.questions()],
   ["stories", "Stories", url.stories()],
-  ["chains", "The books", url.chains()],
+  ["chains", "The books", url.books()],
   ["notebook", "Debts", url.notebook()],
 ];
 
