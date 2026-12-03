@@ -514,6 +514,7 @@ export function storiesPage(db) {
       question: s.versions.en?.question || cs[0]?.ask || "",
       concepts: cs.map((c) => ({ title: c.short, href: url.concept(c.topic, c.id) })),
       concept: cs[0]?.short ?? "No concept",
+      doms: [...new Set(cs.map((c) => c.dom).filter(Boolean))],
       ages: s.ages.length ? s.ages : ["no age"],
       who: s.characters.map((id) => db.charById.get(id)).filter(Boolean).map((c) => ({ name: nameOf(c), img: c.imageUrl })),
       status: s.versions.en?.status ?? "draft",
@@ -534,11 +535,14 @@ export function storiesPage(db) {
   <div class="seg" role="group" aria-label="Group by">
     <button data-g="chapter" aria-pressed="true">Chapter</button><button data-g="concept" aria-pressed="false">Concept</button><button data-g="question" aria-pressed="false">Question</button><button data-g="age" aria-pressed="false">Age</button><button data-g="order" aria-pressed="false">In order</button>
   </div>
-  <span class="count">${data.length} stor${data.length === 1 ? "y" : "ies"}</span>
+  <label><span class="tag">Age</span><select id="f-age"><option value="">All</option>${AGE_BANDS.map((a) => `<option>${a}</option>`).join("")}</select></label>
+  <label><span class="tag">Domain</span><select id="f-dom"><option value="">All</option>${[...new Set(data.flatMap((d) => d.doms))].sort().map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+  <span class="count" id="count">${data.length} stor${data.length === 1 ? "y" : "ies"}</span>
 </div>
 <div id="out"></div>`,
     script: `
-const S = ${json(data)};
+const ALL = ${json(data)};
+let S = ALL;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
 let group = 'chapter';
 function card(s) {
@@ -551,6 +555,9 @@ function card(s) {
 }
 function render() {
   document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
+  const age = document.getElementById('f-age').value, dom = document.getElementById('f-dom').value;
+  S = ALL.filter(s => (!age || s.ages.includes(age)) && (!dom || s.doms.includes(dom)));
+  document.getElementById('count').textContent = S.length + ' of ' + ALL.length;
   const keys = s => group === 'chapter' ? [s.chapter] : group === 'concept' ? [s.concept] : group === 'question' ? [s.question || 'No question yet'] : group === 'age' ? s.ages : ['All stories'];
   const groups = new Map();
   S.forEach(s => keys(s).forEach(k => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }));
@@ -558,9 +565,10 @@ function render() {
   if (group === 'chapter') groups.forEach(g => g.sort((a, b) => a.n - b.n));
   document.getElementById('out').innerHTML = S.length ? order.map(k =>
     '<section class="group"><div class="gh"><h2>' + esc(k) + '</h2><span class="tag">' + groups.get(k).length + '</span></div><div class="grid">' +
-    groups.get(k).map(card).join('') + '</div></section>').join('') : '<div class="empty">No stories yet.</div>';
+    groups.get(k).map(card).join('') + '</div></section>').join('') : '<div class="empty">' + (ALL.length ? 'Nothing matches these filters.' : 'No stories yet.') + '</div>';
 }
 document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { group = b.dataset.g; render(); }));
+['f-age', 'f-dom'].forEach(id => document.getElementById(id).addEventListener('input', render));
 render();`,
   });
 }
@@ -678,10 +686,14 @@ ${sections}
 const stepNo = (n) => String(n).padStart(2, "0");
 
 export function chainsPage(db) {
+  // Domains a chain touches (a concept's `dom`, not its topic folder): the filter
+  // keeps a chain if any of its steps has the chosen domain.
+  const domsOf = (ch) => [...new Set(ch.steps.map((st) => st.c?.dom).filter(Boolean))].sort();
+  const allDoms = [...new Set(db.chains.flatMap(domsOf))].sort();
   const card = (ch) => {
     const problems = ch.outOfOrder.length + ch.missing.length;
     const total = ch.steps.length || 1;
-    return `<a class="card chain" href="${url.chain(ch.id)}">
+    return `<a class="card chain" href="${url.chain(ch.id)}" data-ages="${esc(ch.ages.join("|"))}" data-doms="${esc(domsOf(ch).join("|"))}">
       <span class="head"><span class="tag">${ch.chapterNo ? `Chapter ${ch.chapterNo}` : "Not in the book"}${ch.ages.length ? ` · ages ${esc(ch.ages.join(", "))}` : ""}</span>${problems ? `<span class="stamp red flat">${problems} out of order</span>` : statusBadge(ch.status, true)}</span>
       <h3>${esc(ch.title)}</h3>
       <div class="bar" title="${ch.written} written, ${ch.drafted} drafted of ${ch.steps.length}"><i class="w" style="width:${(100 * ch.written) / total}%"></i><i class="d" style="width:${(100 * ch.drafted) / total}%"></i></div>
@@ -693,7 +705,7 @@ export function chainsPage(db) {
         <div class="fig"><b>${ch.open.length}</b><span>doors left open</span></div>
       </div>
       <ol class="setlist">${ch.sets.map((s) => `<li><b>${stepNo(s.n)}</b><span class="t">${esc(s.title)}<i>${esc(s.setting)}</i></span><span class="tag">${s.steps.length} stories</span></li>`).join("")}</ol>
-      <div class="foot"><span class="badge out">${esc(ch.topicsCrossed.join(" → "))}</span></div>
+      <div class="foot"><span class="badge out">${esc(ch.topicsCrossed.join(" → "))}</span>${domsOf(ch).map((d) => `<span class="badge">${esc(d)}</span>`).join("")}</div>
     </a>`;
   };
 
@@ -720,6 +732,11 @@ export function chainsPage(db) {
     <div class="stat"><b>${db.concepts.length - told}</b><span>concepts still outside the book</span><small>of ${db.concepts.length} in the graph</small></div>
   </div>` : ""}
 </header>
+<div class="toolbar" role="search">
+  <label><span class="tag">Age</span><select id="f-age"><option value="">All</option>${AGE_BANDS.map((a) => `<option>${a}</option>`).join("")}</select></label>
+  <label><span class="tag">Domain</span><select id="f-dom"><option value="">All</option>${allDoms.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+  <span class="count" id="count"></span>
+</div>
 ${order ? `<section class="block"><h2>Reading order</h2><ol class="setlist">${order}</ol></section>` : ""}
 <section class="block"><div class="grid chains stagger">${chapters.map(card).join("") || '<div class="empty">No chapters yet. Add a file to <code>content/03 - chains/</code> and list it in <code>_book.yml</code>.</div>'}</div></section>
 ${outside.length ? `<section class="block">
@@ -727,6 +744,28 @@ ${outside.length ? `<section class="block">
   <p class="sub">Chains that are not chapters: plans, pools, selections kept for reference. They are checked like any other chain, but nothing in the book may lean on them.</p>
   <div class="grid chains stagger">${outside.map(card).join("")}</div>
 </section>` : ""}`,
+    script: `
+const $ = id => document.getElementById(id);
+const cards = [...document.querySelectorAll('.card.chain')];
+const h = new URLSearchParams(location.hash.slice(1));
+if (h.get('age')) $('f-age').value = h.get('age');
+if (h.get('dom')) $('f-dom').value = h.get('dom');
+function render() {
+  const age = $('f-age').value, dom = $('f-dom').value;
+  let shown = 0;
+  cards.forEach(c => {
+    const ok = (!age || c.dataset.ages.split('|').includes(age)) && (!dom || c.dataset.doms.split('|').includes(dom));
+    c.hidden = !ok; if (ok) shown++;
+  });
+  // a section whose chains are all hidden goes too
+  document.querySelectorAll('section.block').forEach(sec => {
+    const own = sec.querySelectorAll('.card.chain');
+    if (own.length) sec.hidden = ![...own].some(c => !c.hidden);
+  });
+  $('count').textContent = shown + ' of ' + cards.length + ' chains';
+}
+['f-age', 'f-dom'].forEach(id => $(id).addEventListener('input', render));
+render();`,
   });
 }
 

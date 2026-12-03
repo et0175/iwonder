@@ -96,6 +96,7 @@ h1 em{font-weight:400;color:var(--pen)}
 .lede b{color:var(--ink);font-weight:600}
 h2{font-family:var(--f-book);font-weight:600;font-size:27px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
 h3{font-family:var(--f-book);font-weight:600;font-size:19px;line-height:1.25;margin:0 0 6px}
+[hidden]{display:none !important}
 section.block{padding-top:50px}
 .sub{color:var(--graphite);max-width:60ch;margin:0 0 22px;font-style:italic}
 
