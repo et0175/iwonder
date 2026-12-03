@@ -21,6 +21,11 @@
  *
  * A set with no delight at all is a warning: that is a textbook chapter.
  *
+ * Soft chapter checks (warnings, see docs/STRUCTURE.md): 10–15 stories, 1–3
+ * delights, at least 3 topics with none above half the steps. Soft book checks:
+ * every topic of the graph appears, in at least two chapters; chapter `time:`
+ * does not run backwards.
+ *
  *   node tools/chain.mjs
  */
 import fs from "node:fs";
@@ -39,6 +44,7 @@ let errors = 0, warnings = 0;
 const told = [];   // chapters in book order, for the tally at the end
 const deferred = new Map();   // concept id → the chain that owes it
 const covered = new Set();    // every concept any chain actually explains
+const chapterTopics = new Map();   // chapter id → topics its steps touch
 
 const unwiki = (s) => String(s).replace(/^\[\[|\]\]$/g, "").trim();
 const books = fs.readdirSync(CHAINS).filter((f) => f.endsWith(".md") && !f.startsWith("_")).sort().map((f) => {
@@ -158,7 +164,7 @@ for (const b of books) {
 
   // rule 2: the spine must survive deleting every delight
   for (const st of steps) {
-    if (st.kind === "delight") continue;
+    if (st.kind !== "spine") continue;
     const c = all[st.concept];
     if (!c) continue;
     const leaning = (c.preAll ?? c.pre).filter((p) => delights.has(p));
@@ -171,7 +177,9 @@ for (const b of books) {
   // rule 2, across the chapter boundary
   const priorDelights = priorDelightsOf(b);
   for (const st of steps) {
-    if (st.kind === "delight") continue;
+    // Only the spine leans. A delight may rest on a delight, and a seeded step
+    // deliberately rests on nothing — that is what its `defers:` is for.
+    if (st.kind !== "spine") continue;
     const c = all[st.concept];
     if (!c) continue;
     const leaning = (c.preAll ?? c.pre).filter((p) => priorDelights.has(p));
@@ -193,12 +201,36 @@ for (const b of books) {
   console.log(`  ${steps.length - nd - ns} spine, ${nd} delight${ns ? `, ${ns} seeded` : ""}`);
   if (at.has(b.id)) told.push({ no: chapterNo, title: fm.title ?? b.id, n: steps.length });
 
-  // a chain that never leaves one topic is a textbook chapter, not a book
-  const topics = new Set(steps.map((s) => all[s.concept]?.topic).filter(Boolean));
-  if (topics.size < 2 && steps.length > 4) {
-    warnings++;
-    console.log(`  ! stays inside one topic (${[...topics]}) — a chain is meant to cross them`);
+  // soft rules: size, delights, topics (docs/STRUCTURE.md, "Вимоги до глави")
+  if (at.has(b.id)) {
+    if (steps.length < 10 || steps.length > 15) {
+      warnings++;
+      console.log(`  ! ${steps.length} stories — a chapter is meant to hold 10–15`);
+    }
+    if (nd < 1 || nd > 3) {
+      warnings++;
+      console.log(`  ! ${nd} delights — a chapter is meant to hold 1–3`);
+    }
   }
+  const count = new Map();
+  for (const st of steps) {
+    const t = all[st.concept]?.topic;
+    if (t) count.set(t, (count.get(t) ?? 0) + 1);
+  }
+  const topics = new Set(count.keys());
+  const placed = [...count.values()].reduce((a, c) => a + c, 0);
+  if (steps.length > 4) {
+    if (topics.size < 3) {
+      warnings++;
+      console.log(`  ! only ${topics.size} topic${topics.size === 1 ? "" : "s"} (${[...topics]}) — a chapter is meant to cross at least 3`);
+    }
+    const [top, topN] = [...count.entries()].sort((a, c) => c[1] - a[1])[0] ?? [];
+    if (top && topN > placed / 2) {
+      warnings++;
+      console.log(`  ! ${top} holds ${topN} of ${placed} steps — no topic should exceed half`);
+    }
+  }
+  chapterTopics.set(b.id, topics);
   console.log(`  topics crossed: ${[...topics].join(" → ")}`);
 }
 
@@ -212,6 +244,28 @@ if (BOOK) {
   if (outside.length)
     console.log(`  outside the book: ${outside.map((b) => `${b.fm.title ?? b.id} (${b.steps.length})`).join(", ")}`);
   if (lo && n < lo) console.log(`  ${lo - n} more stories to reach ${lo}. Chapter order lives in content/03 - chains/_book.yml.`);
+  // book-level soft rules: every topic of the graph, in at least two chapters
+  const graphTopics = [...new Set(Object.values(all).map((c) => c.topic))].sort();
+  console.log(`\ntopic coverage`);
+  for (const t of graphTopics) {
+    const inCh = (BOOK.chapters ?? []).filter((id) => chapterTopics.get(id)?.has(t)).length;
+    if (inCh < 2) warnings++;
+    console.log(`  ${inCh >= 2 ? "✓" : "!"} ${t.padEnd(24)} ${inCh} chapter${inCh === 1 ? "" : "s"}${inCh < 2 ? " — meant to be in at least 2" : ""}`);
+  }
+  // `time:` on a chapter must not run backwards within one scale
+  const SCALES = [["ранок", "день", "вечір", "ніч"], ["весна", "літо", "осінь", "зима"]];
+  for (const scale of SCALES) {
+    let last = -1, lastId = null;
+    for (const id of BOOK.chapters ?? []) {
+      const i = scale.indexOf(String(bookById.get(id)?.fm.time ?? "").toLowerCase());
+      if (i < 0) continue;
+      if (i < last) {
+        warnings++;
+        console.log(`  ! time runs backwards: "${id}" is ${scale[i]}, but "${lastId}" before it is ${scale[last]}`);
+      }
+      last = i; lastId = id;
+    }
+  }
 }
 
 if (deferred.size) {
