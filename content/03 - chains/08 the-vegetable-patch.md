@@ -2,6 +2,7 @@
 id: the-vegetable-patch
 title: Город
 status: draft
+when: серпень · город дозріває
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Книга друга, глава 2. Кістяк, грудень 2026 — прози ще немає.

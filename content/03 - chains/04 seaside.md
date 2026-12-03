@@ -2,6 +2,7 @@
 id: seaside
 title: На березі
 status: draft
+when: липень · перші дні на морі
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Складено з двох списків Олі (Google Doc «I wonder - chains», грудень 2026):

@@ -2,6 +2,7 @@
 id: last-day-at-the-sea
 title: Останній день на морі
 status: draft
+when: липень · останній день
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Відділено від «На березі», бо та глава вийшла на 17 сходинок. Тут вода й

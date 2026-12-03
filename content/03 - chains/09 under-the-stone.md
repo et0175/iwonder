@@ -2,6 +2,7 @@
 id: under-the-stone
 title: Під каменем
 status: draft
+when: серпень · найспекотніші дні
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Книга друга, глава 3. Кістяк, грудень 2026 — прози ще немає.

@@ -2,6 +2,7 @@
 id: round-on-the-pillows
 title: Коло на подушках
 status: draft
+when: червень · той самий вечір
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Виросло з «Дивак оселяється»: чотири сходинки про звук були четвертим

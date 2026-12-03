@@ -2,6 +2,7 @@
 id: nota-and-the-cat
 title: Нота і кіт
 status: draft
+when: листопад · темніє рано
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Книга друга, глава 7. Кістяк, грудень 2026 — прози ще немає.

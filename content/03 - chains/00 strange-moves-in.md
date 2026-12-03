@@ -2,6 +2,7 @@
 id: strange-moves-in
 title: Дивак оселяється
 status: draft
+when: червень · перший тиждень канікул
 ages: [5-7, 8-10]
 # Склад глави. Історія, яка не називає свого, успадковує цей.
 characters: [strange, nota, max, kira, professor-ada]

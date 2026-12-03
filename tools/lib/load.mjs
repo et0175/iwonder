@@ -324,6 +324,9 @@ export function loadChains() {
         title: fm.title ?? id,
         status: fm.status ?? "draft",
         ages: ageList(fm.ages),
+        // When in the year this chapter happens. Free text, printed everywhere —
+        // the calendar of the shelf is kept by eye, and only runs forwards.
+        when: fm.when ?? "",
         // The cast a story inherits when it does not name its own.
         characters: [].concat(fm.characters ?? []).map(unwiki),
         // Chapters in sequence: the chain(s) a reader has already walked, so this

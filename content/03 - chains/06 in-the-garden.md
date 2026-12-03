@@ -2,6 +2,7 @@
 id: in-the-garden
 title: У саду
 status: draft
+when: серпень · повернулись, вечір у саду
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Третій набір зі списку Олі: вечір у саду, пересаджування квітів, кішка з

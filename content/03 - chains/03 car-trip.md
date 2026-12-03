@@ -2,6 +2,7 @@
 id: car-trip
 title: Поїздка в машині
 status: draft
+when: липень · виїжджають на море
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Задум Олі, жовтень 2026; переписано нею у грудні 2026 (Google Doc «Куди дівається калюжа»):

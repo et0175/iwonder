@@ -113,7 +113,7 @@ for (const b of books) {
   const delights = new Set(steps.filter((s) => s.kind === "delight").map((s) => s.concept));
   const bk = bookOf.get(b.id) ?? null;
   const chapterNo = bk ? bk.chapters.indexOf(b.id) + 1 : null;
-  console.log(`\n${bk ? `${bk.title} · chapter ${chapterNo}/${bk.chapters.length} · ` : "outside the books · "}${fm.title ?? fm.id} — ${(fm.sets ?? []).length} sets, ${steps.length} stories`);
+  console.log(`\n${bk ? `${bk.title} · chapter ${chapterNo}/${bk.chapters.length} · ` : "outside the books · "}${fm.title ?? fm.id} — ${(fm.sets ?? []).length} sets, ${steps.length} stories${fm.when ? ` · ${fm.when}` : ""}`);
   if (prior.size) console.log(`  rests on ${sourcesOf(b).join(", ")} — ${prior.size} concepts already met`);
 
   for (const st of steps) if (st.kind !== "seeded") covered.add(st.concept);

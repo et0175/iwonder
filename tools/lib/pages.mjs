@@ -762,7 +762,7 @@ export function booksPage(db) {
         <div class="fig"><b>${topics.length}</b><span>topics</span></div>
         <div class="fig"><b>${open}</b><span>doors left open</span></div>
       </div>
-      <ol class="setlist">${chs.map((ch, i) => `<li><b>${stepNo(i + 1)}</b><span class="t">${esc(ch.title)}<i>${esc(ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length}</span></li>`).join("")}</ol>
+      <ol class="setlist">${chs.map((ch, i) => `<li><b>${stepNo(i + 1)}</b><span class="t">${esc(ch.title)}<i>${esc(ch.when || ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length}</span></li>`).join("")}</ol>
       <div class="foot"><span class="badge out">${esc(topics.join(" → "))}</span></div>
     </a>`;
   };
@@ -804,7 +804,7 @@ export function bookPage(db, bk) {
   const written = chs.reduce((n, c) => n + (c.prose?.length ?? 0), 0);
   const [lo, hi] = bk.target?.length === 2 ? bk.target : [null, null];
   const order = chs.map((ch, i) =>
-    `<li><b>${stepNo(i + 1)}</b><span class="t"><a href="${url.chain(ch.id)}">${esc(ch.title)}</a><i>${esc(ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length} stories${ch.prose?.length ? ` · ${ch.prose.length} written` : ""}</span></li>`).join("");
+    `<li><b>${stepNo(i + 1)}</b><span class="t"><a href="${url.chain(ch.id)}">${esc(ch.title)}</a><i>${esc(ch.when || ch.sets.map((s) => s.title).join(" · "))}</i></span><span class="tag">${ch.steps.length} stories${ch.prose?.length ? ` · ${ch.prose.length} written` : ""}</span></li>`).join("");
 
   return page({
     title: `${bk.title} — I Wonder`,
@@ -934,7 +934,7 @@ export function chainPage(db, ch) {
     atlasHref: db.atlasHref,
     body: `
 <header class="mast">
-  <p class="eyebrow"><a href="${ch.book ? url.book(ch.book.id) : url.chains()}">${ch.book ? `${esc(ch.book.title)} · chapter ${ch.chapterNo}` : "In no book"}</a> <span>· ${ch.sets.length} sets · ${ch.steps.length} stories · ${esc(ch.topicsCrossed.join(" → "))}</span> ${statusBadge(ch.status)}</p>
+  <p class="eyebrow"><a href="${ch.book ? url.book(ch.book.id) : url.chains()}">${ch.book ? `${esc(ch.book.title)} · chapter ${ch.chapterNo}` : "In no book"}</a> <span>· ${ch.when ? `${esc(ch.when)} · ` : ""}${ch.sets.length} sets · ${ch.steps.length} stories · ${esc(ch.topicsCrossed.join(" → "))}</span> ${statusBadge(ch.status)}</p>
   <h1>${esc(ch.title)}</h1>
   <p class="lede">The order this chapter meets its concepts in. Each step is one story: the question as the child asks it <b>in that setting</b>, and the concept it teaches. <b>Rests on</b> names the earlier steps it leans on — nothing may lean forward.</p>
   ${ch.prose?.length ? `<p class="sub"><a href="${url.chapter(ch.id, ch.langs.includes("uk") ? "uk" : ch.langs[0])}">Read the chapter end to end →</a> ${ch.prose.length} of ${ch.steps.length} concepts have prose.</p>` : ""}

@@ -2,6 +2,7 @@
 id: october
 title: Жовтень
 status: draft
+when: жовтень
 ages: [5-7, 8-10]
 characters: [strange, nota, max, kira, professor-ada]
 # Книга друга, глава 6. Кістяк, грудень 2026 — прози ще немає.
