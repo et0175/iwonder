@@ -1,7 +1,7 @@
 ---
 id: strange
 name: { en: Strange, uk: Дивак }
-image: images/strange.jpg
+image: images/strange-crayon.jpg
 one_line:
 tagline: Wait... what?!
 role: The Perspective Changer, The Disruptor, Myth detector, The Imagination, absurdist observer, and connection-finder

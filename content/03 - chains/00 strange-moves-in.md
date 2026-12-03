@@ -21,8 +21,8 @@ sets:
     steps:
       - concept: everything-is-made-of-bits
         question: Куди зникає цукор у чаї?
+      # Підвищено до спини: у книзі другій на неї спирається спина.
       - concept: dissolving
-        kind: delight
         question: Чому цукор розходиться, а пісок осідає?
       - concept: three-states
         question: Чому ложка не розчиняється в чаї?

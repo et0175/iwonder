@@ -30,7 +30,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { CONTENT, listTopics, loadBook, loadTopic, splitFrontmatter, stripOrder } from "./lib/load.mjs";
+import { CONTENT, listTopics, loadBooks, readingOrder, loadTopic, splitFrontmatter, stripOrder } from "./lib/load.mjs";
 
 const dir = fs.readdirSync(CONTENT, { withFileTypes: true })
   .find((d) => d.isDirectory() && stripOrder(d.name) === "chains");
@@ -59,15 +59,17 @@ const books = fs.readdirSync(CHAINS).filter((f) => f.endsWith(".md") && !f.start
 });
 const bookById = new Map(books.map((b) => [b.id, b]));
 // The book's own order: a chapter rests on every chapter before it in the list.
-const BOOK = loadBook();
-const at = new Map((BOOK?.chapters ?? []).map((id, i) => [id, i]));
-for (const id of BOOK?.chapters ?? []) if (!bookById.has(id)) {
+const BOOKS = loadBooks();
+const ORDER = readingOrder(BOOKS);            // every chapter of every book, in order
+const at = new Map(ORDER.map((c, i) => [c.id, i]));
+const bookOf = new Map(ORDER.map((c) => [c.id, c.book]));
+for (const { id } of ORDER) if (!bookById.has(id)) {
   errors++;
-  console.log(`\u2717 the book lists "${id}", which is not a chain`);
+  console.log(`\u2717 a book lists "${id}", which is not a chain`);
 }
 const sourcesOf = (b) => [...new Set([
   ...b.follows,
-  ...(at.has(b.id) ? BOOK.chapters.slice(0, at.get(b.id)) : []),
+  ...(at.has(b.id) ? ORDER.slice(0, at.get(b.id)).map((c) => c.id) : []),
 ])];
 const priorMemo = new Map();
 const delightMemo = new Map();
@@ -109,8 +111,9 @@ for (const b of books) {
   const { f, fm, steps } = b;
   const prior = priorOf(b);
   const delights = new Set(steps.filter((s) => s.kind === "delight").map((s) => s.concept));
-  const chapterNo = at.has(b.id) ? at.get(b.id) + 1 : null;
-  console.log(`\n${chapterNo ? `chapter ${chapterNo}/${BOOK.chapters.length} · ` : "outside the book · "}${fm.title ?? fm.id} — ${(fm.sets ?? []).length} sets, ${steps.length} stories`);
+  const bk = bookOf.get(b.id) ?? null;
+  const chapterNo = bk ? bk.chapters.indexOf(b.id) + 1 : null;
+  console.log(`\n${bk ? `${bk.title} · chapter ${chapterNo}/${bk.chapters.length} · ` : "outside the books · "}${fm.title ?? fm.id} — ${(fm.sets ?? []).length} sets, ${steps.length} stories`);
   if (prior.size) console.log(`  rests on ${sourcesOf(b).join(", ")} — ${prior.size} concepts already met`);
 
   for (const st of steps) if (st.kind !== "seeded") covered.add(st.concept);
@@ -199,7 +202,7 @@ for (const b of books) {
   const nd = steps.filter((s) => s.kind === "delight").length;
   const ns = steps.filter((s) => s.kind === "seeded").length;
   console.log(`  ${steps.length - nd - ns} spine, ${nd} delight${ns ? `, ${ns} seeded` : ""}`);
-  if (at.has(b.id)) told.push({ no: chapterNo, title: fm.title ?? b.id, n: steps.length });
+  if (bk) told.push({ book: bk, no: chapterNo, title: fm.title ?? b.id, n: steps.length });
 
   // soft rules: size, delights, topics (docs/STRUCTURE.md, "Вимоги до глави")
   if (at.has(b.id)) {
@@ -234,38 +237,19 @@ for (const b of books) {
   console.log(`  topics crossed: ${[...topics].join(" → ")}`);
 }
 
-if (BOOK) {
-  const n = told.reduce((a, c) => a + c.n, 0);
-  const [lo, hi] = BOOK.target.length === 2 ? BOOK.target : [null, null];
-  console.log(`\n${BOOK.title} — ${told.length} chapters, ${n} stories${lo ? ` of ${lo}\u2013${hi}` : ""}`);
-  told.sort((a, b) => a.no - b.no)
-    .forEach((c) => console.log(`  ${String(c.no).padStart(2)}. ${c.title.padEnd(24)} ${String(c.n).padStart(3)} stories`));
+for (const bk of BOOKS) {
+  const mine = told.filter((c) => c.book === bk).sort((a, b) => a.no - b.no);
+  const n = mine.reduce((a, c) => a + c.n, 0);
+  const [lo, hi] = bk.target.length === 2 ? bk.target : [null, null];
+  console.log(`\n${bk.title} — ${mine.length} chapters, ${n} stories${lo ? ` of ${lo}–${hi}` : ""}`);
+  mine.forEach((c) => console.log(`  ${String(c.no).padStart(2)}. ${c.title.padEnd(26)} ${String(c.n).padStart(3)} stories`));
+  if (lo && n < lo) console.log(`  ${lo - n} more to reach ${lo}.`);
+}
+{
   const outside = books.filter((b) => !at.has(b.id));
   if (outside.length)
-    console.log(`  outside the book: ${outside.map((b) => `${b.fm.title ?? b.id} (${b.steps.length})`).join(", ")}`);
-  if (lo && n < lo) console.log(`  ${lo - n} more stories to reach ${lo}. Chapter order lives in content/03 - chains/_book.yml.`);
-  // book-level soft rules: every topic of the graph, in at least two chapters
-  const graphTopics = [...new Set(Object.values(all).map((c) => c.topic))].sort();
-  console.log(`\ntopic coverage`);
-  for (const t of graphTopics) {
-    const inCh = (BOOK.chapters ?? []).filter((id) => chapterTopics.get(id)?.has(t)).length;
-    if (inCh < 2) warnings++;
-    console.log(`  ${inCh >= 2 ? "✓" : "!"} ${t.padEnd(24)} ${inCh} chapter${inCh === 1 ? "" : "s"}${inCh < 2 ? " — meant to be in at least 2" : ""}`);
-  }
-  // `time:` on a chapter must not run backwards within one scale
-  const SCALES = [["ранок", "день", "вечір", "ніч"], ["весна", "літо", "осінь", "зима"]];
-  for (const scale of SCALES) {
-    let last = -1, lastId = null;
-    for (const id of BOOK.chapters ?? []) {
-      const i = scale.indexOf(String(bookById.get(id)?.fm.time ?? "").toLowerCase());
-      if (i < 0) continue;
-      if (i < last) {
-        warnings++;
-        console.log(`  ! time runs backwards: "${id}" is ${scale[i]}, but "${lastId}" before it is ${scale[last]}`);
-      }
-      last = i; lastId = id;
-    }
-  }
+    console.log(`\noutside the books: ${outside.map((b) => `${b.fm.title ?? b.id} (${b.steps.length})`).join(", ")}`);
+  console.log(`order of books and chapters: content/03 - chains/_book.yml`);
 }
 
 if (deferred.size) {

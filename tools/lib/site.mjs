@@ -49,7 +49,7 @@ const NAV = [
   ["atlas", "Graph", null], // filled in per build: first topic's atlas
   ["questions", "Questions", url.questions()],
   ["stories", "Stories", url.stories()],
-  ["chains", "The book", url.chains()],
+  ["chains", "The books", url.chains()],
   ["notebook", "Debts", url.notebook()],
 ];
 

@@ -273,18 +273,31 @@ export function loadStories() {
  * Chapter order lives here and nowhere else, so reshuffling the book is
  * reordering one list rather than editing every chapter.
  */
-export function loadBook() {
-  if (!CHAINS) return null;
+export function loadBooks() {
+  if (!CHAINS) return [];
   const where = path.join(CHAINS, "_book.yml");
-  if (!fs.existsSync(where)) return null;
-  const b = yaml.load(fs.readFileSync(where, "utf8")) ?? {};
-  return {
-    id: b.id ?? "book",
+  if (!fs.existsSync(where)) return [];
+  const doc = yaml.load(fs.readFileSync(where, "utf8")) ?? {};
+  // one book (the old shape) or a shelf of them
+  const list = Array.isArray(doc.books) ? doc.books : [doc];
+  return list.map((b, i) => ({
+    id: b.id ?? `book-${i + 1}`,
     title: b.title ?? "The book",
+    n: i + 1,
     target: [].concat(b.target ?? []).map(Number).filter((n) => !Number.isNaN(n)),
     chapters: [].concat(b.chapters ?? []).map(unwiki),
     note: b.note ?? "",
-  };
+  }));
+}
+
+/** The whole shelf as one reading order: every chapter, in order. */
+export function readingOrder(books) {
+  return books.flatMap((b) => b.chapters.map((id) => ({ id, book: b })));
+}
+
+/** Back-compatible: the first book. */
+export function loadBook() {
+  return loadBooks()[0] ?? null;
 }
 
 /**

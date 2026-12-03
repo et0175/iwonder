@@ -1,7 +1,7 @@
 ---
 id: max
 name: { en: Max, uk: Макс }
-image: images/max.jpg
+image: images/max-crayon.jpg
 one_line:
 tagline: What if...?
 role: The enthusiastic hypothesis maker, initial questioner and imagination source. He turns questions into experiments.

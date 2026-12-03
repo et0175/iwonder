@@ -13,10 +13,11 @@ sets:
     steps:
       - concept: earth-spins
         question: Куди ввечері дівається Сонце?
+      # Підвищено до спини: у книзі другій на неї спирається спина.
       - concept: shadow-clock
-        kind: delight
         question: Чому тінь від палиці переповзає по колу?
       - concept: no-feel-spin
+        kind: delight
         question: Чому ми не відчуваємо, що Земля крутиться?
       - concept: needs-to-live
         question: Що буде, якщо не поливати квітку?

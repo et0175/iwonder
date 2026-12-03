@@ -15,7 +15,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { listTopics, loadTopic, graph, loadCharacters, loadStories, loadChains, loadBook, CHARACTERS } from "./lib/load.mjs";
+import { listTopics, loadTopic, graph, loadCharacters, loadStories, loadChains, loadBooks, readingOrder, CHARACTERS } from "./lib/load.mjs";
 import { esc, url, nav } from "./lib/site.mjs";
 import * as P from "./lib/pages.mjs";
 
@@ -125,12 +125,14 @@ const chains = loadChains();
 // Chapters are sequential: everything an earlier chapter taught counts as met,
 // so a chapter may rest on it without teaching it again. The order is the
 // book's (content/03 - chains/_book.yml); `follows:` covers chains outside it.
-const book = loadBook();
-const chapterAt = new Map((book?.chapters ?? []).map((id, i) => [id, i]));
+const books = loadBooks();
+const shelf = readingOrder(books);                       // every chapter, in order
+const chapterAt = new Map(shelf.map((c, i) => [c.id, i]));
+const bookOf = new Map(shelf.map((c) => [c.id, c.book]));
 const chainById = new Map(chains.map((c) => [c.id, c]));
 const sourcesOf = (ch) => [...new Set([
   ...(ch.follows ?? []),
-  ...(chapterAt.has(ch.id) ? book.chapters.slice(0, chapterAt.get(ch.id)) : []),
+  ...(chapterAt.has(ch.id) ? shelf.slice(0, chapterAt.get(ch.id)).map((c) => c.id) : []),
 ])];
 const priorMemo = new Map();
 const priorOf = (ch) => {
@@ -148,7 +150,8 @@ const priorOf = (ch) => {
 };
 for (const ch of chains) {
   ch.prior = priorOf(ch);
-  ch.chapterNo = chapterAt.has(ch.id) ? chapterAt.get(ch.id) + 1 : null;
+  ch.book = bookOf.get(ch.id) ?? null;
+  ch.chapterNo = ch.book ? ch.book.chapters.indexOf(ch.id) + 1 : null;
   ch.followsChains = sourcesOf(ch).map((id) => chainById.get(id)).filter(Boolean);
   // Step numbers are chain-wide and 1-based, so a step can name an earlier one.
   let n = 0;
@@ -227,9 +230,9 @@ chains.forEach((ch) => ch.steps.forEach((st) => {
 
 const db = {
   topics, concepts, conceptById, characters, stories, storiesByConcept, questions,
-  chains, chainsByConcept, book,
-  // the book is an ordered list of chapters; a chain outside it is a plan
-  chapters: (book?.chapters ?? []).map((id) => chainById.get(id)).filter(Boolean),
+  chains, chainsByConcept, books, book: books[0] ?? null,
+  // a book is an ordered list of chapters; a chain in no book is a plan
+  chapters: shelf.map((c) => chainById.get(c.id)).filter(Boolean),
   charById: new Map(characters.map((c) => [c.id, c])),
   conceptIn: (topic, id) => topics.find((t) => t.meta.topic === topic)?.g.byId[id],
   castImage: castSrc ? "/assets/cast" + path.extname(castSrc) : null,

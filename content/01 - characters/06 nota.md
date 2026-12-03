@@ -1,13 +1,16 @@
 ---
 id: nota
 name: { en: Nota, uk: Нота }
-image:
+image: images/nota-crayon.jpg
 one_line: The dog who never speaks, and starts half the questions anyway.
 tagline: (хвіст)
 role: The Phenomenon. She supplies things to notice, not words — and she is a second kind of body to compare every human answer against.
 archetype: The one who does it before anyone asks why
 asks: Nothing. She is the only character who never asks and never gets told. That is her job.
-appearance: Дворняга, років трьох, зростом по коліно. Коротка жорстка шерсть кольору мокрого піску, біла пляма на грудях. Одне вухо стоїть, друге заламане — так і лишилося.
+appearance: Дворняга, років трьох, зростом по коліно. Шерсть довга й кудлата, руда з коричневими й білими плямами, розкиданими геть несиметрично — морда розфарбована так, ніби її малювали поспіхом і з двох боків різними олівцями. Груди й лапи білі, очі бурштинові. Одне вухо стоїть, друге заламане — так і лишилося.
+# Опис підігнано під портрет (олівець, грудень 2026), а не навпаки: малюнок
+# головний. У тексті першої глави Нота досі «кольору мокрого піску» — це
+# речення Олі, і міняти його має автор.
 hobby: підвивати, коли Дивак грає на гітарі
 status: sketch
 ---
