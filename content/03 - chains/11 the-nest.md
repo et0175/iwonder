@@ -32,6 +32,8 @@ sets:
         question: Що в дроті рухається, якщо він суцільний метал?
       - concept: electricity-is-a-loop
         question: Чи можна зарядити машинку від светра?
+      - concept: difference-makes-it-flow
+        question: Чому птахів на дроті не б'є струмом?
       - concept: conductors-and-insulators
         question: Чому дріт у гумі, а всередині метал?
       - concept: electricity-carries-energy
