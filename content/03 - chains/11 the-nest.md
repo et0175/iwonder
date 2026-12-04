@@ -28,10 +28,10 @@ sets:
   - title: Дріт над двором
     setting: "Птахи рядком на дроті — збираються перед відльотом. Ліхтар на стовпі, подовжувач у сараї, цвіркун у траві звечора."
     steps:
-      - concept: electricity-is-moving-bits
-        question: Що в дроті рухається, якщо він суцільний метал?
       - concept: electricity-is-a-loop
         question: Як утримати електричний струм?
+      - concept: electricity-is-moving-bits
+        question: А що саме біжить по дроту?
       - concept: difference-makes-it-flow
         question: Чому птахів на дроті не б'є струмом?
       - concept: something-makes-the-difference

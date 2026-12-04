@@ -8,6 +8,7 @@ ages: 5-7
 status: mapped
 prerequisites:
   - '[[everything-is-made-of-bits]]'
+  - '[[electricity-is-a-loop]]'
 opens:
   - question: Чому дріт теплішає, коли через нього довго йде струм?
     domain: Electricity

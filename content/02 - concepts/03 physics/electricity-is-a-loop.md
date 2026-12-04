@@ -6,8 +6,11 @@ domain: Electricity
 topic: physics
 ages: 5-7
 status: mapped
+# Не спирається на модель частинок: коло знаходять, розриваючи його, і для
+# цього не треба знати, що саме всередині. Частинки відповідають на наступне
+# питання — що ж там бігало.
 prerequisites:
-  - '[[electricity-is-moving-bits]]'
+  - '[[everything-is-made-of-bits]]'
 opens:
   - question: Чому птахів на дроті не б'є, а якщо дістати до стовпа — б'є?
     domain: Electricity
