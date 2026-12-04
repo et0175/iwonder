@@ -7,8 +7,11 @@ topic: physics
 ages: 5-7
 status: mapped
 prerequisites:
-  - '[[everything-is-made-of-bits]]'
+  - '[[electricity-is-moving-bits]]'
 opens:
+  - question: Чому птахів на дроті не б'є, а якщо дістати до стовпа — б'є?
+    domain: Electricity
+    leads_to: '[[difference-makes-it-flow]]'
   - question: Що таке вимикач?
     domain: Engineering
   - question: Чому батарейка сідає?
