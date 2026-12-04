@@ -31,7 +31,7 @@ sets:
       - concept: electricity-is-moving-bits
         question: Що в дроті рухається, якщо він суцільний метал?
       - concept: electricity-is-a-loop
-        question: Чи можна зарядити машинку від светра?
+        question: Як утримати електричний струм?
       - concept: difference-makes-it-flow
         question: Чому птахів на дроті не б'є струмом?
       - concept: something-makes-the-difference
