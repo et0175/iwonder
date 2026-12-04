@@ -29,13 +29,13 @@ sets:
     setting: "Птахи рядком на дроті — збираються перед відльотом. Ліхтар на стовпі, подовжувач у сараї, цвіркун у траві звечора."
     steps:
       - concept: electricity-is-a-loop
-        question: Що зламалось у машинці?
+        question: Як утримати електрику?
       - concept: electricity-is-moving-bits
         question: А що саме біжить по дроту?
       - concept: difference-makes-it-flow
         question: Чому птахів на дроті не б'є струмом?
       - concept: something-makes-the-difference
-        question: Як утримати електричний струм?
+        question: Хто робить електрику?
       - concept: conductors-and-insulators
         question: Чому дріт у гумі, а всередині метал?
       - concept: chosen-traits-spread
