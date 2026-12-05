@@ -261,6 +261,10 @@ export function loadStories() {
       // the folder's number, not by "uk.md"
       order: path.relative(dir, s.files[0].file),
       concepts: [].concat(base.concepts ?? []).map(unwiki),
+      // Rules of docs/STORY-RULES.md this story knowingly breaks. Unflagged is
+      // a fault; flagged is a debt, and the build lists it.
+      breaks: [].concat(base.breaks ?? []).map((b) =>
+        typeof b === "string" ? { rule: b, why: "" } : { rule: b.rule ?? "?", why: b.why ?? "" }),
       ages: ageList(base.ages),
       characters: [].concat(base.characters ?? []).map(unwiki),
       bridgeTo: base.bridge_to ? unwiki(base.bridge_to) : null,

@@ -616,6 +616,8 @@ export function storyPage(db, s, lang, i) {
     ${cs.length ? row("In the graph", `<div class="chips">${cs.map((c) => `<a class="chip" href="${url.atlas(c.topic, c.id)}" title="Open ${esc(c.topicTitle)} atlas at this concept">${esc(c.short)} ↗</a>`).join("")}</div>`) : ""}
     ${row("Characters", `<div class="chips">${who.map(characterChip).join("") || none("none listed")}</div>`)}
     ${row("Memory hook", hook ? esc(hook) : cs[0]?.hook ? `${esc(cs[0].hook)} <span class="tag">from the concept</span>` : none("not written yet"))}
+    ${s.rulesBroken?.length ? row("Rules", s.rulesBroken.map((r) => `<span class="stamp red flat" title="${esc(r.what)}">${r.rule} broken</span>`).join(" ")) : ""}
+    ${s.breaks?.length ? row("Known", s.breaks.map((b) => `<span class="stamp flat">${esc(b.rule)}</span> ${esc(b.why)}`).join("<br>")) : ""}
     ${row("Bridge", bridge ? (bridgeTo ? `<a href="${url.concept(bridgeTo.topic, bridgeTo.id)}">${esc(bridge)}</a>` : esc(bridge)) : none("not written yet"))}
   </dl>
 </header>

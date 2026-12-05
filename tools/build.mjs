@@ -215,6 +215,20 @@ for (const ch of chains) {
     if (!s.characters.length) s.characters = ch.characters ?? [];
     if (!s.ages.length) s.ages = ch.ages ?? [];
   });
+  // docs/STORY-RULES.md — the checkable part. R1: the title is the question the
+  // chapter asks at that step. R10: past ~700 words, look for where the story
+  // already answered itself. A story may own up to either in `breaks:`.
+  for (const s of ch.prose) {
+    const v = s.versions.uk ?? Object.values(s.versions)[0];
+    const owned = new Set(s.breaks.map((b) => b.rule));
+    s.rulesBroken = [];
+    if (s.askedAs && v && v.title.trim() !== s.askedAs.trim() && !owned.has("R1"))
+      s.rulesBroken.push({ rule: "R1", what: `назва «${v.title}» ≠ питання сходинки «${s.askedAs}»` });
+    const words = v ? v.body.split(/\s+/).filter(Boolean).length : 0;
+    s.words = words;
+    if (words > 700 && !owned.has("R10"))
+      s.rulesBroken.push({ rule: "R10", what: `${words} слів — пошукай, де історія вже відповіла` });
+  }
   ch.langs = [...new Set(ch.prose.flatMap((s) => Object.keys(s.versions)))];
   ch.toldConcepts = new Set(ch.prose.flatMap((s) => s.concepts));
   ch.untold = ch.steps.filter((st) => !ch.toldConcepts.has(st.concept));
@@ -321,5 +335,7 @@ chains.filter((ch) => ch.prose.length).forEach((ch) => {
   console.log(`  ${ch.title.padEnd(14)} ${String(ch.prose.length).padStart(3)} stories written, ${ch.untold.length} concepts with no prose yet → chapters/${ch.id}/`);
   if (ch.fileOrderDiffers) console.log(`    ! file numbering disagrees with the chain order; the chain wins`);
   ch.prose.filter((s) => s.orphan).forEach((s) => console.log(`    ! "${s.id}" teaches nothing this chapter lists`));
+  ch.prose.forEach((s) => s.rulesBroken.forEach((r) => console.log(`    ! ${r.rule} "${s.id}": ${r.what}`)));
+  ch.prose.forEach((s) => s.breaks.forEach((b) => console.log(`    \u00b7 ${b.rule} "${s.id}" \u2014 ${b.why || "known"}`)));
 });
 chains.forEach((ch) => console.log(`  ${ch.title.padEnd(14)} ${String(ch.steps.length).padStart(3)} steps in ${ch.sets.length} sets, ${ch.topicsCrossed.length} topics` + ((ch.outOfOrder.length + ch.missing.length) ? ` \u2014 \u2717 ${ch.outOfOrder.length + ch.missing.length} out of order` : "") + ` \u2192 chains/${ch.id}/`));
