@@ -16,7 +16,7 @@ opens:
     domain: Engineering
   - question: Чому батарейка колись сідає назовсім, а светр можна потерти знову?
     domain: Energy
-  - question: Чому по металу воно бігає, а по вовні сидить на місці?
+  - question: Де електрика бігає, а де сидить?
     domain: Electricity
     leads_to: '[[conductors-and-insulators]]'
   - question: Звідки береться різниця в розетці?
