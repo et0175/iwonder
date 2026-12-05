@@ -211,7 +211,9 @@ for (const ch of chains) {
     s.nextInChapter = ch.prose[i + 1] ?? null;
     s.orphan = s.concepts.every((c) => !pos.has(c));
     // The question as the chapter asks it, which beats the concept's generic one.
-    s.askedAs = ch.steps.find((st) => st.concept === s.concepts[0])?.question ?? "";
+    // every question the chapter asks at this story's concepts, best match first
+    s.askedAt = s.concepts.map((c) => ch.steps.find((st) => st.concept === c)?.question).filter(Boolean);
+    s.askedAs = s.askedAt[0] ?? "";
     if (!s.characters.length) s.characters = ch.characters ?? [];
     if (!s.ages.length) s.ages = ch.ages ?? [];
   });
@@ -222,8 +224,14 @@ for (const ch of chains) {
     const v = s.versions.uk ?? Object.values(s.versions)[0];
     const owned = new Set(s.breaks.map((b) => b.rule));
     s.rulesBroken = [];
-    if (s.askedAs && v && v.title.trim() !== s.askedAs.trim() && !owned.has("R1"))
-      s.rulesBroken.push({ rule: "R1", what: `назва «${v.title}» ≠ питання сходинки «${s.askedAs}»` });
+    // R1 compares meaning, not spelling: case, apostrophes, the у/в
+    // alternation and a trailing clause the title leaves off are all fine.
+    const norm = (t) => t.toLowerCase().replace(/['\u2019\u02bc]/g, "'")
+      .replace(/[?!.,—–-]+\s*$/, "").replace(/\s+/g, " ")
+      .replace(/(^|\s)у(?=[бвгджзклмнпрстфхцчшщ])/g, "$1в").trim();
+    const same = (a, b) => a === b || a.startsWith(b) || b.startsWith(a);
+    if (v && s.askedAt.length && !s.askedAt.some((q) => same(norm(v.title), norm(q))) && !owned.has("R1"))
+      s.rulesBroken.push({ rule: "R1", what: `назва «${v.title}» ≠ питання сходинки «${s.askedAt.join("» / «")}»` });
     const words = v ? v.body.split(/\s+/).filter(Boolean).length : 0;
     s.words = words;
     if (words > 700 && !owned.has("R10"))

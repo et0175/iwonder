@@ -37,7 +37,7 @@ sets:
       - concept: something-makes-the-difference
         question: Хто робить електрику?
       - concept: conductors-and-insulators
-        question: Чому дріт у гумі, а всередині метал?
+        question: Чому по металу воно бігає, а по вовні сидить на місці?
       - concept: chosen-traits-spread
         question: Навіщо співати так голосно, якщо тебе почує і кіт?
       - concept: birdsong-is-a-message
