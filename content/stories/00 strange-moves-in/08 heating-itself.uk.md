@@ -5,6 +5,10 @@ title: "Чи може щось нагрітись саме по собі?"
 chapter: strange-moves-in
 concepts: [energy-comes-from-somewhere]
 status: draft
+breaks:
+  - rule: R11
+    why: десять реплік суцільної згоди. Сходинка seeded, і хибної відповіді тут
+      ніхто не тримає — ні Дивак, ні Макс.
 # Текст Олі, дослівно. Жодне речення не переписано.
 ---
 
