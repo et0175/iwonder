@@ -267,10 +267,20 @@ const NAV_CSS = fs.readFileSync("tools/templates/site.css", "utf8").match(/\/\* 
 
 for (const t of topics) {
   const { meta, concepts: cs, g, layers } = t;
+  // Where each concept stands in the books: the chapter steps that plan it, and
+  // the stories already written for it. The atlas colours its nodes by this and
+  // offers the same "Reading order" jump as the concept page.
   const data = cs.map((c) => ({
     id: c.id, dom: c.dom, short: c.short, name: c.name,
     see: c.see, ask: c.ask, pre: c.pre, next: c.next,
     ...(c.note ? { note: c.note } : {}),
+    ord: (chainsByConcept.get(c.id) ?? []).map(({ chain, step }) => ({
+      t: chain.title, n: step.n, href: url.chain(chain.id) + "#s" + step.n,
+    })),
+    told: (storiesByConcept.get(c.id) ?? []).map((st) => {
+      const v = st.versions.en ?? st.versions[Object.keys(st.versions)[0]];
+      return { t: v?.title ?? st.id, href: url.story(st.id, st.versions.en ? "en" : Object.keys(st.versions)[0]) };
+    }),
   }));
   // Open on the concept the rest of the graph leans on most. Override with `start:`.
   const start = meta.start ?? cs.slice().sort((a, b) => b.descendants - a.descendants || a.layer - b.layer)[0].id;

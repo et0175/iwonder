@@ -177,6 +177,26 @@ h1{
 .node.dim{opacity:.26}
 .node.off{opacity:.12}
 
+/* ---------- where a concept stands in the books ---------- */
+:root{--plan:#8A6A17;--told:#1E6B4A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--plan:#D7B257;--told:#73C79C}}
+:root[data-theme="dark"]{--plan:#D7B257;--told:#73C79C}
+.node{border-left:3px solid var(--rule-soft)}
+.node.plan{border-left-color:var(--plan)}
+.node.told{border-left-color:var(--told)}
+.node .st{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.07em}
+.node.plan .st{color:var(--plan)}
+.node.told .st{color:var(--told)}
+.node.plan .mag em{background:var(--plan)}
+.node.told .mag em{background:var(--told)}
+.node.sel .mag em,.node.anc .mag em{background:var(--accent)}
+.ixcard.plan,.ixcard.told{border-left:3px solid var(--rule-soft)}
+.ixcard.plan{border-left-color:var(--plan)}
+.ixcard.told{border-left-color:var(--told)}
+.ixcard .st{font-family:var(--f-mono);font-size:9px;letter-spacing:.07em;border:1px solid currentColor;border-radius:2px;padding:0 4px;margin-left:6px}
+.ixcard.plan .st{color:var(--plan)}
+.ixcard.told .st{color:var(--told)}
+
 /* ---------- panel ---------- */
 .p-open{display:inline-block;margin-top:10px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);text-decoration:none;border:1px solid var(--accent);background:var(--accent-wash);padding:6px 11px;border-radius:2px}
 .p-open:hover{background:var(--accent);color:var(--surface)}
@@ -280,6 +300,8 @@ h1{
       <span><i style="width:11px;height:11px"></i>Foundational</span>
       <span><i style="width:6px;height:6px"></i>Deep in the chain</span>
       <span style="color:var(--accent-ink)"><i style="width:8px;height:8px;background:var(--accent)"></i>Needed first</span>
+      <span style="color:var(--plan)"><i style="width:8px;height:8px;background:var(--plan)"></i>Placed in a chapter</span>
+      <span style="color:var(--told)"><i style="width:8px;height:8px;background:var(--told)"></i>Story written</span>
     </div>
   </div>
 
@@ -358,10 +380,17 @@ const outOfSpace = allNext.filter(q => q[1] !== "Space").length;
 document.getElementById("stats").innerHTML = [
   [D.length, "concepts"],
   [maxL + 1, "prerequisite layers"],
+  [D.filter(n => n.ord && n.ord.length).length, "placed in chapters"],
+  [D.filter(n => n.told && n.told.length).length, "with a story"],
   [allNext.length, "onward questions"],
   [outOfSpace, "of them leave space"],
   [D.filter(n => !n.pre.length).length, "root concepts"]
 ].map(s => '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join("");
+
+/* ---------- where it stands in the books ---------- */
+// told > plan > nothing: a written story also means the concept is placed.
+const standing = n => (n.told && n.told.length) ? "told" : ((n.ord && n.ord.length) ? "plan" : "");
+const standingWord = { told: "story", plan: "planned" };
 
 /* ---------- render atlas ---------- */
 const canvas = document.getElementById("canvas");
@@ -377,12 +406,14 @@ cols.forEach((col, L) => {
   d.appendChild(h);
   col.forEach(n => {
     const b = document.createElement("button");
-    b.className = "node";
+    const st = standing(n);
+    b.className = "node" + (st ? " " + st : "");
     b.type = "button";
     b.dataset.id = n.id;
     const size = Math.max(5, 12 - L * 1.1);
     b.innerHTML = '<span class="mag"><em style="width:' + size + 'px;height:' + size + 'px"></em></span>' +
-                  '<span class="lbl">' + n.short + '<span class="cat">' + n.cat + ' · ' + n.dom + '</span></span>';
+                  '<span class="lbl">' + n.short + '<span class="cat">' + n.cat + ' · ' + n.dom +
+                  (st ? ' · <span class="st">' + standingWord[st] + '</span>' : '') + '</span></span>';
     b.addEventListener("click", () => select(n.id));
     d.appendChild(b);
     nodeEls[n.id] = b;
@@ -458,6 +489,12 @@ function paint(id){
   const nx = kids[id].length
     ? kids[id].map(k => '<button class="chip" data-go="' + k + '">' + byId[k].short + '</button>').join("")
     : '<span class="chip none">Nothing in this map yet</span>';
+  const ord = (n.ord || []).length
+    ? n.ord.map(o => '<a class="chip" href="' + o.href + '">' + o.t + ' · step ' + String(o.n).padStart(2, "0") + '</a>').join("")
+    : '<span class="chip none">Not placed in any chapter yet</span>';
+  const told = (n.told || []).length
+    ? n.told.map(t => '<a class="chip" href="' + t.href + '">' + t.t + '</a>').join("")
+    : '<span class="chip none">No story yet</span>';
   document.getElementById("panel").innerHTML =
     '<div class="p-top">' +
       '<div class="p-meta"><span class="cat">' + n.cat + '</span><span>' + n.dom + '</span></div>' +
@@ -468,6 +505,8 @@ function paint(id){
       '<div class="sec"><h3>What they can see</h3><p>' + n.see + '</p></div>' +
       '<div class="sec"><h3>What they ask</h3><p class="ask">' + n.ask + '</p></div>' +
       (n.note ? '<div class="note"><b>Watch out</b>' + n.note + '</div>' : '') +
+      '<div class="sec"><h3>Reading order</h3><div class="chips">' + ord + '</div></div>' +
+      '<div class="sec"><h3>Stories</h3><div class="chips">' + told + '</div></div>' +
       '<div class="sec"><h3>Needs first</h3><div class="chips">' + pre + '</div></div>' +
       '<div class="sec"><h3>Where it leads (questions)</h3><ul class="qlist">' + n.next.map(qrow).join("") + '</ul></div>' +
       '<div class="sec"><h3>Unlocks (concepts)</h3><div class="chips">' + nx + '</div></div>' +
@@ -481,7 +520,8 @@ function paint(id){
 document.getElementById("index").innerHTML = cols.map((col, L) =>
   '<section class="ixlayer"><div class="ixhead"><span>Layer ' + L + '</span><b>' + LAYER_NAMES[L] + '</b><em>' + col.length + ' concepts</em></div>' +
   '<div class="ixgrid">' + col.map(n =>
-    '<article class="ixcard"><span class="cat">' + n.cat + ' · ' + n.dom + '</span>' +
+    '<article class="ixcard' + (standing(n) ? ' ' + standing(n) : '') + '"><span class="cat">' + n.cat + ' · ' + n.dom +
+    (standing(n) ? '<span class="st">' + standingWord[standing(n)] + '</span>' : '') + '</span>' +
     '<h4>' + n.name + '</h4>' +
     '<p class="see">' + n.see + '</p>' +
     '<p class="q">“' + n.ask + '”</p>' +
