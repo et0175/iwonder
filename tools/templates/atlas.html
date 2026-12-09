@@ -187,9 +187,15 @@ h1{
 .node .st{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.07em}
 .node.plan .st{color:var(--plan)}
 .node.told .st{color:var(--told)}
+/* State beats selection: a selected or ancestor node keeps its own colour,
+   and selection shows itself through the border, the wash and the edges. */
 .node.plan .mag em{background:var(--plan)}
 .node.told .mag em{background:var(--told)}
-.node.sel .mag em,.node.anc .mag em{background:var(--accent)}
+.node.sel{border-left-width:4px}
+.node.sel.plan,.node.anc.plan{border-left-color:var(--plan)}
+.node.sel.told,.node.anc.told{border-left-color:var(--told)}
+/* Dimming is for focus, not for hiding where a concept stands. */
+.node.dim.plan,.node.dim.told{opacity:.42}
 .ixcard.plan,.ixcard.told{border-left:3px solid var(--rule-soft)}
 .ixcard.plan{border-left-color:var(--plan)}
 .ixcard.told{border-left-color:var(--told)}
