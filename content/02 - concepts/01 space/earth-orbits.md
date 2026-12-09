@@ -20,11 +20,11 @@ opens:
 
 ## What they can see
 
-The stars of winter are not the stars of summer — and they come back, exactly, a year later.
+Everything comes back to the same place after twelve months and not after eleven: the same cherry in blossom, the same first snow, your birthday. The stick's shadow at noon is short in summer and long in winter, and a year later it is exactly as long as it was. (The winter stars differ from the summer ones for the same reason — but no child notices that, and nothing here needs it.)
 
 ## What they ask
 
-> Why is Orion only there in the winter?
+> Why does everything come back after exactly a year?
 
 ## Short answer
 
