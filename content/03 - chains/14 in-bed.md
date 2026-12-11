@@ -13,10 +13,10 @@ characters: [strange, nota, max, kira, professor-ada]
 follows: nota-and-the-cat
 sets:
   - title: Хто це приніс
-    setting: "Макс лежить на дивані під ковдрою, Нота в нього в ногах. Листопад, за вікном мокро. Кіра й Дивак прийшли в гості, професорка Ада приносить борошно."
+    setting: "Макс лежить на дивані під ковдрою, Нота в нього в ногах. Листопад, за вікном мокро. Кіра й Дивак прийшли провідати, хоч бабуся й казала нікого не приймати; мандарини принесли з собою. Дорослих у першій історії немає."
     steps:
       - concept: illness-travels-between-people
-        question: Звідки взялася моя хвороба?
+        question: Як передається хвороба?
       - concept: soap-lifts-what-water-leaves
         question: Чому руки треба мити з милом, а не просто водою?
       - concept: the-body-fights-back
