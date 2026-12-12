@@ -18,7 +18,7 @@ sets:
       - concept: illness-travels-between-people
         question: Як передається хвороба?
       - concept: soap-lifts-what-water-leaves
-        question: Чому руки треба мити з милом, а не просто водою?
+        question: Навіщо потрібно мило?
       - concept: the-body-fights-back
         question: Хто з нею бореться, поки я лежу?
       - concept: fever-is-a-weapon

@@ -1,7 +1,7 @@
 ---
 id: why-soap
 lang: uk
-title: "Чому руки треба мити з милом, а не просто водою?"
+title: "Навіщо потрібно мило?"
 chapter: in-bed
 concepts: [soap-lifts-what-water-leaves]
 status: draft
