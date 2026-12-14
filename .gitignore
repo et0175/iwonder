@@ -3,3 +3,4 @@ site/
 .DS_Store
 *.log
 .obsidian/workspace.json
+drafts/*.docx

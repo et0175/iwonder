@@ -11,7 +11,9 @@
     "serve": "npm run build && node tools/serve.mjs",
     "chain": "node tools/chain.mjs",
     "select": "node tools/select.mjs",
-    "plan": "node tools/plan.mjs"
+    "plan": "node tools/plan.mjs",
+    "draft": "node tools/draft.mjs",
+    "take": "node tools/take.mjs"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",

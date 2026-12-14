@@ -64,7 +64,20 @@ npm run check     # validate graphs, characters and stories
 npm run chain     # check every reading order in content/03 - chains/
 npm run build     # check, then generate site/
 npm start         # serve site/ on http://localhost:3000
+
+npm run draft -- <chapter>   # write drafts/<chapter>.docx out of the chapter's stories
+npm run take  -- <chapter>   # read that .docx back into the story files
 ```
+
+**Editing a chapter in Word.** `draft` collects every written story of a chapter
+into one `.docx` — each story under a level-1 heading, with the chapter's
+remaining questions listed at the end. Edit it in Word (or anything that opens
+`.docx`), then `take` puts it back: the text between headings becomes the body
+of the matching story and the heading becomes its `title:`. Frontmatter — id,
+concepts, `breaks:`, comments — is never touched. Headings may be renamed but
+not reordered or removed; the round trip is checked to be lossless, and export
+artefacts (escaped dashes, list markers on narration, curly apostrophes,
+doubled spaces) are cleaned on the way in. `drafts/*.docx` is not committed.
 
 `site/` is the **blueprint**: characters, concept cards, the prerequisite graph,
 every question, the stories in English and Ukrainian, and the **chains** — each
