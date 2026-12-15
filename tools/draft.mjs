@@ -51,6 +51,26 @@ if (left.length) {
 fs.mkdirSync("drafts", { recursive: true });
 const md = path.join("drafts", `${id}.md`);
 const docx = path.join("drafts", `${id}.docx`);
+
+// Не затирати те, що правлять. Якщо .docx новіший за всі файли історій —
+// у ньому є зміни, яких ще немає в репозиторії; якщо поруч лежить ~$-файл,
+// документ зараз відкритий у Word.
+const lock = path.join("drafts", `~$${id}.docx`);
+const force = process.argv.includes("--force");
+if (!force && fs.existsSync(docx)) {
+  const docxTime = fs.statSync(docx).mtimeMs;
+  const newest = Math.max(...stories.map((s) => fs.statSync(s.files[0].file).mtimeMs));
+  if (fs.existsSync(lock)) {
+    console.error(`${docx} зараз відкритий у Word — спершу закрий його.`);
+    console.error("якщо там є правки: npm run take -- " + id);
+    process.exit(1);
+  }
+  if (docxTime > newest) {
+    console.error(`${docx} новіший за історії — схоже, в ньому є неперенесені правки.`);
+    console.error(`спершу: npm run take -- ${id}   ·   затерти свідомо: npm run draft -- ${id} --force`);
+    process.exit(1);
+  }
+}
 fs.writeFileSync(md, parts.join("\n"));
 execFileSync("pandoc", [md, "-o", docx, "--from", "markdown", "--to", "docx"]);
 fs.unlinkSync(md);
