@@ -26,13 +26,14 @@ const stories = loadStories()
   .filter((s) => s.chapter === id)
   .sort((a, b) => a.files[0].file.localeCompare(b.files[0].file, "uk"));
 
-// `--atx-headers` тримає заголовки у вигляді `# ...`, інакше pandoc пише їх
-// підкресленням і розбити текст по історіях уже не вийде.
+// Прапорець для заголовків у різних версіях pandoc називається по-різному
+// (--atx-headers до 2.11, --markdown-headings після), тому не просимо нічого:
+// підкреслені заголовки переводимо в `# ...` самі.
 const raw = execFileSync(
   "pandoc",
-  [docx, "--from", "docx", "--to", "markdown_strict-smart", "--wrap=none", "--atx-headers"],
+  [docx, "--from", "docx", "--to", "markdown_strict-smart", "--wrap=none"],
   { encoding: "utf8" }
-);
+).replace(/^(.+)\n=+[ \t]*$/gm, "# $1");
 
 const clean = (t) =>
   t
@@ -51,7 +52,7 @@ const blocks = raw.split(/^# +/m).slice(1).map((b) => {
   const nl = b.indexOf("\n");
   return { title: b.slice(0, nl).trim(), body: clean(b.slice(nl + 1)) };
 });
-const written = blocks.filter((b) => !/^Далі в главі/.test(b.title));
+const written = blocks.filter((b) => !/^(Далі в главі|Table of Contents|Зміст|Contents)/i.test(b.title));
 
 if (written.length !== stories.length) {
   console.error(`у документі ${written.length} історій, а у главі ${stories.length}.`);
