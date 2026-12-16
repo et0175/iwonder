@@ -20,11 +20,11 @@ sets:
       - concept: soap-lifts-what-water-leaves
         question: Навіщо потрібно мило?
       - concept: the-body-fights-back
-        question: Хто з нею бореться, поки я лежу?
+        question: Хто бореться з хворобою, поки я лежу?
       - concept: fever-is-a-weapon
-        question: Навіщо тіло саме себе нагріває?
+        question: Чому бабуся не дає збивати температуру?
       - concept: breathing-is-collecting-oxygen
-        question: Чому не можна просто не дихати, поки ніс закладений?
+        question: Навіщо потрібно дихати?
       - concept: sneezing-is-an-ejection
         kind: delight
         question: Чому чхання не можна стримати?
