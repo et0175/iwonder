@@ -26,6 +26,23 @@ const stories = loadStories()
   .filter((s) => s.chapter === id)
   .sort((a, b) => a.files[0].file.localeCompare(b.files[0].file, "uk"));
 
+// Дзеркало до guard у draft.mjs. Якщо файл історії новіший за .docx, то в
+// репозиторії є правки, яких у документі немає, — і перенесення документа їх
+// затре. Один раз ми так уже втратили цілий сюжетний хід.
+{
+  const docxTime = fs.statSync(docx).mtimeMs;
+  const stale = stories
+    .filter((s) => fs.statSync(s.files[0].file).mtimeMs > docxTime)
+    .map((s) => path.basename(s.files[0].file));
+  if (stale.length && !process.argv.includes("--force")) {
+    console.error(`${docx} старший за історії: ${stale.join(", ")}`);
+    console.error("у документі цих правок немає, і перенесення їх затре.");
+    console.error(`спершу закрий Word і: npm run draft -- ${id}`);
+    console.error(`затерти свідомо: npm run take -- ${id} --force`);
+    process.exit(1);
+  }
+}
+
 // Прапорець для заголовків у різних версіях pandoc називається по-різному
 // (--atx-headers до 2.11, --markdown-headings після), тому не просимо нічого:
 // підкреслені заголовки переводимо в `# ...` самі.

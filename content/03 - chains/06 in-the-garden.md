@@ -21,7 +21,7 @@ sets:
       - concept: children-resemble-parents
         question: Чому з цієї насінини не виросте троянда?
       - concept: earth-spins
-        question: Куди ввечері дівається Сонце?
+        question: Куди зникає Сонце?
       # Підвищено до спини: у книзі другій на неї спирається спина.
       - concept: shadow-clock
         question: Чому тінь від палиці переповзає по колу?
