@@ -55,7 +55,14 @@ const docx = path.join("drafts", `${id}.docx`);
 // Не затирати те, що правлять. Якщо .docx новіший за всі файли історій —
 // у ньому є зміни, яких ще немає в репозиторії; якщо поруч лежить ~$-файл,
 // документ зараз відкритий у Word.
-const lock = path.join("drafts", `~$${id}.docx`);
+// Word кладе поруч свій файл-замок: `~$` плюс ім'я без перших двох літер
+// (in-the-garden.docx → ~$-the-garden.docx). Коротким іменам він лишає ім'я
+// цілим, тож перевіряємо обидва написання — саме на цьому ми один раз
+// втратили зошит Макса.
+const locks = [`~$${id}.docx`, `~$${id.slice(2)}.docx`].map((n) =>
+  path.join("drafts", n),
+);
+const lock = locks.find((f) => fs.existsSync(f)) ?? locks[0];
 const force = process.argv.includes("--force");
 if (!force && fs.existsSync(docx)) {
   const docxTime = fs.statSync(docx).mtimeMs;
