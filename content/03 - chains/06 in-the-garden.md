@@ -19,7 +19,7 @@ sets:
       - concept: needs-to-live
         question: Що буде, якщо не поливати квітку?
       - concept: children-resemble-parents
-        question: Чому з цієї насінини не виросте троянда?
+        question: Чому з насінини соняшника не виросте троянда?
       - concept: earth-spins
         question: Куди зникає Сонце?
       # Підвищено до спини: у книзі другій на неї спирається спина.
