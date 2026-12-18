@@ -7,6 +7,7 @@ topic: living-nature
 ages: 5-7
 status: mapped
 prerequisites:
+  - '[[flower-makes-the-seed]]'
   - '[[flowers-are-adverts]]'
   - '[[who-eats-whom]]'
   - '[[more-born-than-survive]]'
