@@ -80,6 +80,13 @@ if (!force && fs.existsSync(docx)) {
 }
 fs.writeFileSync(md, parts.join("\n"));
 execFileSync("pandoc", [md, "-o", docx, "--from", "markdown", "--to", "docx"]);
-fs.unlinkSync(md);
+// Проміжний .md більше не потрібен. Якщо видалити його не дозволено
+// (так буває, коли главу збирає Claude через місток до комп'ютера), це не
+// привід падати: .docx уже готовий.
+try {
+  fs.unlinkSync(md);
+} catch {
+  console.log(`(${md} лишився — видалити не вдалось, але він не заважає)`);
+}
 console.log(`${docx} · ${stories.length} історій, ${left.length} питань попереду`);
 console.log("правити у Word, потім: npm run take -- " + id);
