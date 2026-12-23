@@ -11,7 +11,7 @@ sets:
     setting: "Двір у серпні. Кішка з весняними кошенятами — вже майже коти, горобці, торішнє листя під сараєм, калюжа після грози."
     steps:
       - concept: more-born-than-survive
-        question: Якщо в горобців щоліта по три виводки, чому горобців не стає все більше?
+        question: Скільки виросте яблунь у дворі?
       - concept: who-eats-whom
         question: Хто кого їсть у цьому дворі?
       - concept: traits-can-change
